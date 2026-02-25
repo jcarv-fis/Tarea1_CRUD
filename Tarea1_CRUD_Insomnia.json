@@ -1,0 +1,482 @@
+type: collection.insomnia.rest/5.0
+schema_version: "5.1"
+name: Tarea1_CRUD (JWT + Roles) - Carvajal
+meta:
+  id: wrk_0227c8b0322f44628e12c2d6909a5ba1
+  created: 1771986271778
+  modified: 1771986271778
+  description: ""
+collection:
+  - name: Tarea1_CRUD (JWT + Roles) - Carvajal
+    meta:
+      id: fld_0ae73741256e446f943803b299151d37
+      created: 1771986271779
+      modified: 1771986271779
+      sortKey: -1771986258470
+      description: Coleccion para probar login JWT y CRUD de categories/products con
+        restricciones por rol.
+    children:
+      - name: AUTH
+        meta:
+          id: fld_df93026776aa46619d7448f157c483b7
+          created: 1771986271780
+          modified: 1771986271780
+          sortKey: -1771986258469
+          description: ""
+        children:
+          - url: "{{base_url}}auth/login"
+            name: Login ADMIN (set admin_token)
+            meta:
+              id: req_461156a90f1744db82ae1128f9c99e80
+              created: 1771986271784
+              modified: 1771986271784
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258468
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "username": "admin",
+                  "password": "admin123"
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: |-
+                var jsonData = insomnia.response.json();
+                insomnia.collectionVariables.set('admin_token', jsonData.token);
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}auth/login"
+            name: Login USER (set user_token)
+            meta:
+              id: req_f2cb5b47d33740ceaad53fd1ac5ab60b
+              created: 1771986271785
+              modified: 1771986271785
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258467
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "username": "user",
+                  "password": "user123"
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            scripts:
+              afterResponse: |-
+                var jsonData = insomnia.response.json();
+                insomnia.collectionVariables.set('user_token', jsonData.token);
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: CATEGORIES
+        meta:
+          id: fld_fe037ad8a04a4a4ca9c978630ec400d8
+          created: 1771986271785
+          modified: 1771986271785
+          sortKey: -1771986258466
+          description: ""
+        children:
+          - url: "{{base_url}}categories"
+            name: GET categories (auth USER ok)
+            meta:
+              id: req_fca3ffe7e6bf45e5b2463846bb194bf4
+              created: 1771986271786
+              modified: 1771986271786
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258465
+            method: GET
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{user_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}categories"
+            name: POST category (auth ADMIN ok) - set category_id
+            meta:
+              id: req_8f493d39cea74d7aae6f0d084d9c01aa
+              created: 1771986271788
+              modified: 1771986271788
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258464
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "name": "Tecnologia",
+                  "description": "Categoria de tecnologia"
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{admin_token}}"
+              prefix: ""
+            scripts:
+              afterResponse: >-
+                var jsonData = insomnia.response.json();
+
+                insomnia.collectionVariables.set('category_id',
+                jsonData.categoryId);
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}categories"
+            name: POST category (auth USER -> 403 esperado)
+            meta:
+              id: req_a7a29ff25d2d400289f6db223086aa95
+              created: 1771986271789
+              modified: 1771986271789
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258463
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "name": "NoDebeCrear",
+                  "description": "Esto debe dar 403"
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{user_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}categories/{{category_id}}"
+            name: GET category by id (auth USER ok)
+            meta:
+              id: req_3640e2e1174d4d98966e0ba755f8a802
+              created: 1771986271790
+              modified: 1771986271790
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258462
+            method: GET
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{user_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}categories/{{category_id}}"
+            name: PUT category (auth ADMIN ok)
+            meta:
+              id: req_7d4166823d714d749611e55da56a6a60
+              created: 1771986271790
+              modified: 1771986271790
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258461
+            method: PUT
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "name": "Tecnologia Actualizada",
+                  "description": "Descripcion nueva"
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{admin_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}categories/{{category_id}}"
+            name: DELETE category (auth ADMIN ok)
+            meta:
+              id: req_bebdd29e8360460cb0b7a9594aabb6ce
+              created: 1771986271791
+              modified: 1771986271791
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258460
+            method: DELETE
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{admin_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+      - name: PRODUCTS
+        meta:
+          id: fld_a32550e2447245daaa8780d470360f6d
+          created: 1771986271792
+          modified: 1771986271792
+          sortKey: -1771986258459
+          description: ""
+        children:
+          - url: "{{base_url}}products"
+            name: GET products (auth USER ok)
+            meta:
+              id: req_b726cca627f0444d9a0f1ae49e4bbff2
+              created: 1771986271792
+              modified: 1771986271792
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258458
+            method: GET
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{user_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}products"
+            name: POST product (auth ADMIN ok) - requires categoryId - set product_id
+            meta:
+              id: req_eb0b428c3aea49e7977e8bf916da7002
+              created: 1771986271793
+              modified: 1771986271793
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258457
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "name": "Mouse",
+                  "description": "Mouse gamer",
+                  "price": 15.99,
+                  "stockQuantity": 10,
+                  "category": { "categoryId": {{category_id}} }
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{admin_token}}"
+              prefix: ""
+            scripts:
+              afterResponse: >-
+                var jsonData = insomnia.response.json();
+
+                insomnia.collectionVariables.set('product_id',
+                jsonData.productId);
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}products"
+            name: POST product (auth USER -> 403 esperado)
+            meta:
+              id: req_65c7f021bb214fa6be3f3db5760e7097
+              created: 1771986271794
+              modified: 1771986271794
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258456
+            method: POST
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "name": "NoDebeCrear",
+                  "description": "Esto debe dar 403",
+                  "price": 1.00,
+                  "stockQuantity": 1,
+                  "category": { "categoryId": {{category_id}} }
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{user_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}products/{{product_id}}"
+            name: GET product by id (auth USER ok)
+            meta:
+              id: req_2798e8f955234ae6bc34dad80ddf20dd
+              created: 1771986271795
+              modified: 1771986271795
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258455
+            method: GET
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{user_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}products/{{product_id}}"
+            name: PUT product (auth ADMIN ok)
+            meta:
+              id: req_e2fe150b2fad44f6bd320708382db703
+              created: 1771986271795
+              modified: 1771986271795
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258454
+            method: PUT
+            body:
+              mimeType: application/json
+              text: |-
+                {
+                  "name": "Mouse Actualizado",
+                  "description": "Nueva descripcion",
+                  "price": 18.50,
+                  "stockQuantity": 8,
+                  "category": { "categoryId": {{category_id}} }
+                }
+            headers:
+              - name: Content-Type
+                value: application/json
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{admin_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+          - url: "{{base_url}}products/{{product_id}}"
+            name: DELETE product (auth ADMIN ok)
+            meta:
+              id: req_f578c52259144605bb0eb3e114a0f8af
+              created: 1771986271796
+              modified: 1771986271796
+              isPrivate: false
+              description: ""
+              sortKey: -1771986258453
+            method: DELETE
+            authentication:
+              type: bearer
+              disabled: false
+              token: "{{admin_token}}"
+              prefix: ""
+            settings:
+              renderRequestBody: true
+              encodeUrl: true
+              followRedirects: global
+              cookies:
+                send: true
+                store: true
+              rebuildPath: true
+cookieJar:
+  name: Default Jar
+  meta:
+    id: jar_bfe7417e3ea4ec2cb36a62ced71dfa4d41ebae3b
+    created: 1771986271799
+    modified: 1771986271799
+environments:
+  name: Variables
+  meta:
+    id: env_f4a6cb48babe4491a3a6ab92677c1527
+    created: 1771986271796
+    modified: 1771986271796
+    isPrivate: false
+  data:
+    base_url: http://localhost:8080/api/v1/
+    admin_token: ""
+    user_token: ""
+    category_id: "1"
+    product_id: "1"

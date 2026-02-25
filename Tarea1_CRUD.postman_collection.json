@@ -1,0 +1,330 @@
+{
+  "info": {
+    "_postman_id": "7d3e4a2a-2d2d-4b6b-9d41-8a5e1d91a111",
+    "name": "Tarea1_CRUD (JWT + Roles) - Carvajal",
+    "description": "Coleccion para probar login JWT y CRUD de categories/products con restricciones por rol.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "AUTH",
+      "item": [
+        {
+          "name": "Login ADMIN (set admin_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('admin_token', jsonData.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}auth/login",
+              "host": ["{{base_url}}auth"],
+              "path": ["login"]
+            }
+          }
+        },
+        {
+          "name": "Login USER (set user_token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('user_token', jsonData.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user\",\n  \"password\": \"user123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}auth/login",
+              "host": ["{{base_url}}auth"],
+              "path": ["login"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "CATEGORIES",
+      "item": [
+        {
+          "name": "GET categories (auth USER ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}categories",
+              "host": ["{{base_url}}categories"],
+              "path": []
+            }
+          }
+        },
+        {
+          "name": "POST category (auth ADMIN ok) - set category_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('category_id', jsonData.categoryId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tecnologia\",\n  \"description\": \"Categoria de tecnologia\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}categories",
+              "host": ["{{base_url}}categories"],
+              "path": []
+            }
+          }
+        },
+        {
+          "name": "POST category (auth USER -> 403 esperado)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"NoDebeCrear\",\n  \"description\": \"Esto debe dar 403\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}categories",
+              "host": ["{{base_url}}categories"],
+              "path": []
+            }
+          }
+        },
+        {
+          "name": "GET category by id (auth USER ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}categories/{{category_id}}",
+              "host": ["{{base_url}}categories"],
+              "path": ["{{category_id}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT category (auth ADMIN ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tecnologia Actualizada\",\n  \"description\": \"Descripcion nueva\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}categories/{{category_id}}",
+              "host": ["{{base_url}}categories"],
+              "path": ["{{category_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE category (auth ADMIN ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}categories/{{category_id}}",
+              "host": ["{{base_url}}categories"],
+              "path": ["{{category_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PRODUCTS",
+      "item": [
+        {
+          "name": "GET products (auth USER ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}products",
+              "host": ["{{base_url}}products"],
+              "path": []
+            }
+          }
+        },
+        {
+          "name": "POST product (auth ADMIN ok) - requires categoryId - set product_id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('product_id', jsonData.productId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mouse\",\n  \"description\": \"Mouse gamer\",\n  \"price\": 15.99,\n  \"stockQuantity\": 10,\n  \"category\": { \"categoryId\": {{category_id}} }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}products",
+              "host": ["{{base_url}}products"],
+              "path": []
+            }
+          }
+        },
+        {
+          "name": "POST product (auth USER -> 403 esperado)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"NoDebeCrear\",\n  \"description\": \"Esto debe dar 403\",\n  \"price\": 1.00,\n  \"stockQuantity\": 1,\n  \"category\": { \"categoryId\": {{category_id}} }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}products",
+              "host": ["{{base_url}}products"],
+              "path": []
+            }
+          }
+        },
+        {
+          "name": "GET product by id (auth USER ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{user_token}}", "type": "string" }]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}products/{{product_id}}",
+              "host": ["{{base_url}}products"],
+              "path": ["{{product_id}}"]
+            }
+          }
+        },
+        {
+          "name": "PUT product (auth ADMIN ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Mouse Actualizado\",\n  \"description\": \"Nueva descripcion\",\n  \"price\": 18.50,\n  \"stockQuantity\": 8,\n  \"category\": { \"categoryId\": {{category_id}} }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}products/{{product_id}}",
+              "host": ["{{base_url}}products"],
+              "path": ["{{product_id}}"]
+            }
+          }
+        },
+        {
+          "name": "DELETE product (auth ADMIN ok)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{admin_token}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}products/{{product_id}}",
+              "host": ["{{base_url}}products"],
+              "path": ["{{product_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080/api/v1/", "type": "string" },
+    { "key": "admin_token", "value": "", "type": "string" },
+    { "key": "user_token", "value": "", "type": "string" },
+    { "key": "category_id", "value": "1", "type": "string" },
+    { "key": "product_id", "value": "1", "type": "string" }
+  ]
+}
